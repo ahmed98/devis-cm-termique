@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <title>Devis {{ devis.numero }}</title>
+    <style>
+        body {
+            font-family: 'DejaVu Sans', sans-serif;
+            font-size: 12px;
+            color: #333;
+            margin: 30px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #6c757d;
+            padding-bottom: 10px;
+            margin-bottom: 30px;
+        }
+
+        .logo img {
+            max-height: 60px;
+            width: auto;
+            border: none !important;
+            margin: 0 !important;
+            padding: 0 !important;
+            box-shadow: none !important;
+            background: transparent !important;
+            display: block;
+        }
+
+        .company-info {
+            display: flex;
+            flex-direction: column;
+            align-items: flex-end;
+        }
+
+        .company-name {
+            font-size: 18px;
+            font-weight: bold;
+            color: #6c757d;
+            line-height: 1.2;
+        }
+
+        .company-details {
+            font-size: 12px;
+            line-height: 1.2;
+        }
+
+        .client {
+            margin-bottom: 30px;
+        }
+        .client h3 {
+            background: #f8f9fa;
+            padding: 10px;
+            color: #6c757d;
+            border-left: 5px solid #6c757d;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        table th {
+            background-color: #e2e6ea;; /* gris clair pour les headers */
+            color: #333;
+            padding: 8px;
+        }
+
+        table td {
+            padding: 8px;
+        }
+
+        table tbody tr:nth-child(even) {
+            background-color: #ededed; /* gris très léger pour lignes paires */
+        }
+        table tbody tr:nth-child(odd) {
+            background-color: #f6f6f6; /* blanc ou un gris très très clair pour lignes impaires */
+        }
+        .total .total-ttc {
+            background-color: #e2e6ea; /* gris un peu plus foncé pour TOTAL TTC */
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .total {
+            margin-top: 20px;
+            width: 300px;
+            float: right;
+        }
+        .total table {
+            width: 100%;
+            border-collapse: collapse;
+            border: none;
+        }
+        .total td, .total tr {
+            padding: 4px 8px;
+            text-align: right;
+            border: none;
+        }
+        .total tr.total-line {
+            background-color: #d6d6d6; /* fond un peu plus foncé pour TOTAL TTC */
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        footer {
+            position: fixed;
+            bottom: 20px;
+            left: 30px;
+            right: 30px;
+            text-align: center;
+            font-size: 9px;
+            line-height: 12px;
+            color: #555;
+            border-top: 1px solid #ddd;
+            padding-top: 4px;
+        }
+    </style>
+</head>
+<body>
+
+<div class="header">
+    <div class="logo">
+        <img src="http://192.168.1.114:8010/images/logo.png" alt="logo">
+    </div>
+
+    <div class="company-info">
+        <div class="company-name">CM THERMIQUE</div>
+        <div class="company-details">
+            <p style="margin: 0;">
+                Chauffage - Plomberie - Sanitaire<br>
+                4 Place De Croix Luizet 69100 Villeurbanne<br>
+                E-mail : cmthermique@hotmail.fr<br>
+                Téléphone : 06 15 87 00 02<br>
+                SIRET : 798 954 000 27
+            </p>
+        </div>
+    </div>
+</div>
+
+<h1>Devis n° {{ devis.numero }}</h1>
+<p><strong>Date :</strong> {{ devis.date|date('d/m/Y') }}</p>
+
+<div class="client">
+    <h3>Client</h3>
+    <p>
+        <strong>{{ devis.client.nom }}</strong><br>
+        {% if devis.client.adresse %}{{ devis.client.adresse }}<br>{% endif %}
+        {% if devis.client.email %}{{ devis.client.email }}<br>{% endif %}
+        {% if devis.client.telephone %}{{ devis.client.telephone }}{% endif %}
+    </p>
+    <p>
+        <strong>Référence client :</strong> {{ devis.client.reference }}
+    </p>
+</div>
+
+<h3>Détails du devis</h3>
+<table>
+    <thead>
+    <tr>
+        <th>Désignation</th>
+        <th>Quantité</th>
+        <th>Prix unitaire (€)</th>
+        <th>TVA (%)</th>
+        <th>Total TTC (€)</th>
+    </tr>
+    </thead>
+    <tbody>
+    {% for item in devis.items %}
+        <tr>
+            <td>{{ item.description }}</td>
+            <td>{{ item.quantite }}</td>
+            <td>{{ item.prixUnitaire|number_format(2, ',', ' ') }}</td>
+            <td>
+                {% if item.tva is not null %}
+                    {{ item.tva }} %
+                {% else %}
+                    -
+                {% endif %}
+            </td>
+            <td>{{ item.totalTTC|number_format(2, ',', ' ') }}</td>
+        </tr>
+    {% endfor %}
+    </tbody>
+</table>
+
+<!-- Bloc total en tableau sans bordures -->
+<div class="total">
+    <table>
+        <tbody>
+        <tr>
+            <td>TOTAL HT :</td>
+            <td>{{ devis.totalHT|number_format(2, ',', ' ') }} €</td>
+        </tr>
+        <tr>
+            <td>TVA :</td>
+            <td>{{ devis.totalTva|number_format(2, ',', ' ') }} €</td>
+        </tr>
+        <tr>
+            <td class="total-ttc">TOTAL TTC :</td>
+            <td class="total-ttc">{{ devis.total|number_format(2, ',', ' ') }} €</td>
+        </tr>
+        </tbody>
+    </table>
+</div>
+
+<footer>
+    CM THERMIQUE — Chauffage - Plomberie - Sanitaire<br>
+    4 Place De Croix Luizet 69100 Villeurbanne — Tel : 06 15 87 00 02<br>
+    SIRET : 798 954 000 27 — Email : cmthermique@hotmail.fr<br>
+    Devis généré automatiquement - {{ "now"|date("d/m/Y H:i") }}
+</footer>
+
+</body>
+</html>

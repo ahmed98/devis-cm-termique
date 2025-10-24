@@ -1,0 +1,91 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1>Modifier le devis n° {{ devis.numero }}</h1>
+
+        <a href="{{ path('app_devis_index') }}" class="btn btn-secondary">
+            ⬅ Retour à la liste
+        </a>
+    </div>
+
+    {{ form_start(form) }}
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">Client</div>
+        <div class="card-body">
+            {{ form_row(form.client, {'attr': {'class': 'form-select'}}) }}
+        </div>
+    </div>
+
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">Lignes du devis</div>
+        <div class="card-body">
+
+            <div id="devis_items" data-prototype="{{ form_widget(form.items.vars.prototype)|e('html_attr') }}">
+                {% for itemForm in form.items %}
+                    <div class="item-row border p-3 mb-3 rounded bg-light">
+                        {% for child in itemForm %}
+                            <div class="mb-3">
+                                {{ form_label(child) }}
+                                {{ form_widget(child, {'attr': {'class': 'form-control'}}) }}
+                                {{ form_errors(child) }}
+                            </div>
+                        {% endfor %}
+
+                        <button type="button" class="btn btn-danger btn-sm remove-item">
+                            🗑 Supprimer
+                        </button>
+                    </div>
+                {% endfor %}
+            </div>
+
+            <button type="button" id="add_item" class="btn btn-outline-primary mt-2">
+                ➕ Ajouter une ligne
+            </button>
+
+        </div>
+    </div>
+
+    <button class="btn btn-success mt-3">💾 Enregistrer les modifications</button>
+
+    {{ form_end(form) }}
+
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const container = document.querySelector('#devis_items');
+            const addButton = document.querySelector('#add_item');
+
+            function addNewItem() {
+                const prototype = container.dataset.prototype;
+                const index = container.querySelectorAll('.item-row').length;
+                const newForm = prototype.replace(/__name__/g, index);
+
+                const div = document.createElement('div');
+                div.classList.add('item-row', 'border', 'p-3', 'mb-3', 'rounded', 'bg-light');
+                div.innerHTML = newForm;
+
+                div.querySelectorAll('input, select, textarea').forEach(el => el.classList.add('form-control'));
+
+                const deleteButton = document.createElement('button');
+                deleteButton.type = 'button';
+                deleteButton.className = 'btn btn-danger btn-sm remove-item';
+                deleteButton.textContent = '🗑 Supprimer';
+                deleteButton.addEventListener('click', () => div.remove());
+
+                div.appendChild(deleteButton);
+                container.appendChild(div);
+            }
+
+            addButton.addEventListener('click', addNewItem);
+
+            document.querySelectorAll('.remove-item').forEach(btn => {
+                btn.addEventListener('click', function () {
+                    this.closest('.item-row').remove();
+                });
+            });
+        });
+    </script>
+
+{% endblock %}

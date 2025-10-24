@@ -1,0 +1,43 @@
+services:
+  app:
+    build: .
+    ports:
+      - "8010:80"  # Port exposé pour accéder à Symfony
+    volumes:
+      - ./:/var/www/html
+    depends_on:
+      db:
+        condition: service_healthy
+    environment:
+      APP_ENV: dev
+      DATABASE_URL: "mysql://root:root@db:3306/devis?serverVersion=8.0&charset=utf8mb4"
+
+  db:
+    image: mysql:8.0
+    restart: unless-stopped
+    volumes:
+      - db_data:/var/lib/mysql
+    ports:
+      - "3310:3306"  # Port externe pour accéder à MySQL depuis l'hôte
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: devis
+    healthcheck:
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  phpmyadmin:
+    image: phpmyadmin/phpmyadmin:latest
+    restart: always
+    ports:
+      - "8084:80"  # Port exposé pour accéder à phpMyAdmin
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+      PMA_USER: root
+      PMA_PASSWORD: root
+
+volumes:
+  db_data: {}

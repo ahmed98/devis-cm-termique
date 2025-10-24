@@ -1,0 +1,102 @@
+{% extends 'base.html.twig' %}
+
+{% block body %}
+    <div class="mb-4">
+        <h1 class="h3">Créer un devis</h1>
+    </div>
+
+    {{ form_start(form) }}
+
+    <!-- Client existant -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">Client existant</div>
+        <div class="card-body">
+            <div class="mb-3">
+                {{ form_label(form.client, 'Sélectionnez un client', {'label_attr': {'class': 'form-label'}}) }}
+                {{ form_widget(form.client, {'attr': {'class': 'form-select'}}) }}
+                {{ form_errors(form.client) }}
+            </div>
+        </div>
+    </div>
+
+    <!-- Nouveau Client -->
+    <div class="card shadow-sm mb-4" id="new-client-container">
+        <div class="card-header">Ou créer un nouveau client</div>
+        <div class="card-body">
+            {% for child in form.newClient %}
+                <div class="mb-3">
+                    {{ form_label(child, null, {'label_attr': {'class': 'form-label'}}) }}
+                    {{ form_widget(child, {'attr': {'class': 'form-control'}}) }}
+                    {{ form_errors(child) }}
+                </div>
+            {% endfor %}
+        </div>
+    </div>
+
+    <!-- Items -->
+    <div class="card shadow-sm mb-4">
+        <div class="card-header">Lignes du devis</div>
+        <div class="card-body">
+            <div id="devis_items" data-prototype="{{ form_widget(form.items.vars.prototype)|e('html_attr') }}">
+                {% for itemForm in form.items %}
+                    <div class="item-row border p-3 mb-3 rounded bg-light">
+                        {% for child in itemForm %}
+                            <div class="mb-3">
+                                {{ form_label(child, null, {'label_attr': {'class': 'form-label'}}) }}
+                                {{ form_widget(child, {'attr': {'class': 'form-control'}}) }}
+                                {{ form_errors(child) }}
+                            </div>
+                        {% endfor %}
+                    </div>
+                {% endfor %}
+            </div>
+            <button type="button" id="add_item" class="btn btn-outline-primary mt-2">➕ Ajouter une ligne</button>
+        </div>
+    </div>
+
+    <button class="btn btn-success mt-3">💾 Enregistrer et générer le PDF</button>
+
+    {{ form_end(form) }}
+
+    <script>
+        document.addEventListener('DOMContentLoaded', function() {
+            const container = document.querySelector('#devis_items');
+            const addButton = document.querySelector('#add_item');
+            const clientSelect = document.querySelector('#{{ form.client.vars.id }}');
+            const newClientContainer = document.getElementById('new-client-container');
+
+            function toggleNewClientForm() {
+                newClientContainer.style.display = clientSelect.value ? 'none' : 'block';
+            }
+
+            toggleNewClientForm();
+            clientSelect.addEventListener('change', toggleNewClientForm);
+
+            function addDevisItem() {
+                const prototype = container.dataset.prototype;
+                const index = container.querySelectorAll('.item-row').length;
+                const newForm = prototype.replace(/__name__/g, index);
+
+                const div = document.createElement('div');
+                div.classList.add('item-row', 'border', 'p-3', 'mb-3', 'rounded', 'bg-light');
+                div.innerHTML = newForm;
+
+                div.querySelectorAll('input, select, textarea').forEach(el => {
+                    el.classList.add('form-control');
+                });
+
+                const deleteButton = document.createElement('button');
+                deleteButton.type = 'button';
+                deleteButton.classList.add('btn', 'btn-outline-danger', 'btn-sm', 'mt-2');
+                deleteButton.textContent = '❌ Supprimer';
+                deleteButton.addEventListener('click', () => div.remove());
+
+                div.appendChild(deleteButton);
+                container.appendChild(div);
+            }
+
+            addButton.addEventListener('click', addDevisItem);
+        });
+    </script>
+
+{% endblock %}
